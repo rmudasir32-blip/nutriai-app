@@ -46,7 +46,7 @@ export const CalorieRing: React.FC<Props> = ({
   }));
 
   const consumedText = useDerivedValue(() =>
-    `${Math.round(progress.value * Math.min(consumed, goal))}`,
+    `${Math.round(progress.value * consumed)}`,
   );
 
   return (
