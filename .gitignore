@@ -6,6 +6,8 @@ node_modules/
 # Expo
 .expo/
 dist/
+dist-ios/
+dist-android/
 web-build/
 expo-env.d.ts
 
@@ -39,3 +41,10 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Build outputs
+dist/
+web-build/
+.expo/
+*.log
+
