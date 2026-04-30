@@ -7,6 +7,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Screen } from '../../components/Screen';
 import { Header } from '../../components/Header';
 import { useAppStore } from '../../store';
+import { useTodaysMeals, useTodaysCalories } from '../../store/selectors';
 import { colors, radius, typography } from '../../theme';
 import { MealEntry, MealType } from '../../types';
 import { RootStackParamList } from '../../navigation/types';
@@ -19,9 +20,9 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export const PlanScreen: React.FC = () => {
   const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [tab, setTab] = useState<Tab>('Day');
-  const meals = useAppStore((s) => s.todaysMeals());
+  const meals = useTodaysMeals();
   const profile = useAppStore((s) => s.profile);
-  const consumed = useAppStore((s) => s.todaysCalories());
+  const consumed = useTodaysCalories();
 
   const grouped: Record<MealType, MealEntry[]> = {
     breakfast: [],

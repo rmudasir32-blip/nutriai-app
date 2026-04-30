@@ -9,16 +9,22 @@ import { CalorieRing } from '../../components/CalorieRing';
 import { MiniMacro } from '../../components/MiniMacro';
 import { MealRow } from '../../components/MealRow';
 import { useAppStore } from '../../store';
+import {
+  useTodaysMeals,
+  useTodaysCalories,
+  useTodaysMacros,
+  useTodaysWater,
+} from '../../store/selectors';
 import { colors, radius, typography } from '../../theme';
 import { RootStackParamList } from '../../navigation/types';
 
 export const HomeScreen: React.FC = () => {
   const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const profile = useAppStore((s) => s.profile);
-  const meals = useAppStore((s) => s.todaysMeals());
-  const consumed = useAppStore((s) => s.todaysCalories());
-  const macros = useAppStore((s) => s.todaysMacros());
-  const water = useAppStore((s) => s.todaysWater());
+  const meals = useTodaysMeals();
+  const consumed = useTodaysCalories();
+  const macros = useTodaysMacros();
+  const water = useTodaysWater();
 
   if (!profile) return null;
 

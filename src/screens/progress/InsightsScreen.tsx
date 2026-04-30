@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Screen } from '../../components/Screen';
 import { Header } from '../../components/Header';
 import { useAppStore } from '../../store';
+import { useTodaysCalories } from '../../store/selectors';
 import { colors, radius, typography } from '../../theme';
 
 const W = 320;
@@ -32,7 +33,7 @@ const buildAreaPath = (data: number[]) => {
 
 export const InsightsScreen: React.FC = () => {
   const profile = useAppStore((s) => s.profile);
-  const consumed = useAppStore((s) => s.todaysCalories());
+  const consumed = useTodaysCalories();
 
   // simple synthetic week data
   const week = [1900, 2050, 1820, 1750, 2100, 1980, Math.round(consumed) || 1800];

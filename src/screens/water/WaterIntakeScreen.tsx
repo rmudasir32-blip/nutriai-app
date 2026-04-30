@@ -6,12 +6,13 @@ import * as Haptics from 'expo-haptics';
 import { Screen } from '../../components/Screen';
 import { Header } from '../../components/Header';
 import { useAppStore } from '../../store';
+import { useTodaysWater } from '../../store/selectors';
 import { colors, radius, typography } from '../../theme';
 
 const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export const WaterIntakeScreen: React.FC = () => {
-  const water = useAppStore((s) => s.todaysWater());
+  const water = useTodaysWater();
   const addWater = useAppStore((s) => s.addWater);
 
   const glasses = Math.floor(water.glasses);
