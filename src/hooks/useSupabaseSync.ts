@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import { useAppStore } from '../store';
 import { isSupabaseConfigured, supabase } from '../services/supabase';
 import {
+  deleteMeal,
   fetchChat,
   fetchGrocery,
   fetchMeals,
@@ -115,12 +116,19 @@ export function useSupabaseSync() {
           console.warn('[sync] upsertProfile', e),
         );
       }
-      // Meals added
+      // Meals added / updated / deleted
       if (state.meals !== prev.meals) {
-        const prevIds = new Set(prev.meals.map((m) => m.id));
+        const prevById = new Map(prev.meals.map((m) => [m.id, m]));
+        const currentIds = new Set(state.meals.map((m) => m.id));
         for (const m of state.meals) {
-          if (!prevIds.has(m.id)) {
+          const p = prevById.get(m.id);
+          if (!p || p !== m) {
             upsertMeal(uid, m).catch((e) => console.warn('[sync] upsertMeal', e));
+          }
+        }
+        for (const p of prev.meals) {
+          if (!currentIds.has(p.id)) {
+            deleteMeal(p.id).catch((e) => console.warn('[sync] deleteMeal', e));
           }
         }
       }
