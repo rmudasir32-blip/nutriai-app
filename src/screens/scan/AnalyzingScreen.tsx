@@ -10,14 +10,14 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Screen } from '../../components/Screen';
 import { Header } from '../../components/Header';
 import { ReText } from '../../components/ReText';
 import { colors, radius } from '../../theme';
 import { RootStackParamList } from '../../navigation/types';
-import { mockScanResult } from '../../data/foods';
+import { scanFoodImage } from '../../services/ai';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -34,23 +34,34 @@ const STEPS = [
 
 export const AnalyzingScreen: React.FC = () => {
   const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const route = useRoute<RouteProp<RootStackParamList, 'Analyzing'>>();
+  const imageUri = route.params?.imageUri ?? null;
 
   const progress = useSharedValue(0);
 
   useEffect(() => {
-    progress.value = withTiming(0.85, { duration: 2000, easing: Easing.out(Easing.cubic) });
-    const t = setTimeout(() => {
-      progress.value = withTiming(1, { duration: 400 });
-    }, 1900);
-    const t2 = setTimeout(() => {
-      const food = mockScanResult();
-      nav.replace('AddToMeal', { food });
-    }, 2400);
-    return () => {
-      clearTimeout(t);
-      clearTimeout(t2);
+    let cancelled = false;
+    progress.value = withTiming(0.85, {
+      duration: 2000,
+      easing: Easing.out(Easing.cubic),
+    });
+
+    const analyze = async () => {
+      const [food] = await Promise.all([
+        scanFoodImage(imageUri),
+        new Promise((r) => setTimeout(r, 2000)),
+      ]);
+      progress.value = withTiming(1, { duration: 300 });
+      setTimeout(() => {
+        if (!cancelled) nav.replace('AddToMeal', { food });
+      }, 350);
     };
-  }, [nav, progress]);
+    analyze();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [nav, progress, imageUri]);
 
   const animatedProps = useAnimatedProps(() => ({
     strokeDashoffset: C * (1 - progress.value),
