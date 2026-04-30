@@ -93,6 +93,7 @@ src/
 
 ```bash
 npm install --legacy-peer-deps
+cp .env.example .env      # optional — needed for real auth & AI scan
 npx expo start
 ```
 
@@ -112,8 +113,54 @@ npx expo run:android
 
 ---
 
+## Backend — Supabase (auth + Postgres)
+
+Auth (Google / Apple / Email) and cloud sync (profile, meals, water, chat, grocery) are wired to **Supabase**. The app also works **without** Supabase configured — it falls back to local-only mode so you can still click through the whole UI.
+
+### 1. Create a Supabase project
+1. Go to https://app.supabase.com and create a new project.
+2. In **Authentication → Providers**, enable:
+   - **Google** — follow the Supabase docs to set the OAuth client ID / secret. Add `nutriai://` as an additional redirect URL under **URL Configuration → Redirect URLs**.
+   - **Apple** — follow https://supabase.com/docs/guides/auth/social-login/auth-apple (requires an Apple Developer account).
+   - **Email** — already on by default.
+
+### 2. Run the schema
+Open **SQL Editor** in your Supabase project and paste the contents of [`supabase/schema.sql`](./supabase/schema.sql). It creates five tables (`profiles`, `meals`, `water`, `chat_messages`, `grocery`), enables **Row-Level Security** so each user can only see their own rows, and installs a trigger that auto-creates a profile row whenever a new user signs up.
+
+### 3. Add your keys to `.env`
+```env
+EXPO_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=eyJ...your-anon-key
+```
+
+The URL + anon key are safe to ship in the client because RLS protects the data. Never put your `service_role` key here.
+
+### 4. Build a dev client (required for native auth)
+Apple Sign-In and Google OAuth require a native dev build (they do **not** work in Expo Go):
+
+```bash
+npx expo prebuild
+npx expo run:ios        # macOS
+npx expo run:android
+```
+
+---
+
+## AI food scan — OpenAI Vision (optional)
+
+Real AI food recognition hits OpenAI's vision API. When `EXPO_PUBLIC_OPENAI_API_KEY` is not set, the app falls back to the random mock scanner so you can still demo the UX.
+
+```env
+EXPO_PUBLIC_OPENAI_API_KEY=sk-...your-key
+EXPO_PUBLIC_OPENAI_MODEL=gpt-4o-mini     # optional; defaults to gpt-4o-mini
+```
+
+> Production note: shipping the OpenAI key in a client app means anyone who decompiles the IPA / APK can extract it. For a real launch, move this call to a Supabase Edge Function that holds the key server-side and forwards the response.
+
+---
+
 ## Notes
 
-- **Mock AI**: the food scanner returns a randomized result from the typed food DB after a ~2.4s "analyzing" animation. Wiring up real OpenAI Vision / a custom model is a one-file change in `src/data/foods.ts` (`mockScanResult`).
-- **Auth & payments are mocked**: any onboarding "Continue with …" button completes onboarding; the premium "Start Free Trial" CTA toggles the local `isPremium` flag.
-- **All state is local** via AsyncStorage — no backend required to test the app end-to-end.
+- **Auth works in two modes**: if Supabase is configured, the Google/Apple/Email buttons do real sign-in and sync the user's profile + data across devices. If not configured, they fall back to local-only onboarding and the app still runs end-to-end.
+- **All state is still local-first** via Zustand + AsyncStorage — Supabase is an optional sync layer, not a hard dependency. Offline edits keep working and reconcile on next app open.
+- **Payments** (premium paywall) are still mocked — wire up RevenueCat when you're ready to monetize.

@@ -8,6 +8,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Screen } from '../../components/Screen';
 import { Header } from '../../components/Header';
 import { useAppStore } from '../../store';
+import { signOut } from '../../services/auth';
 import { colors, radius, typography } from '../../theme';
 import { RootStackParamList } from '../../navigation/types';
 
@@ -93,9 +94,18 @@ export const ProfileScreen: React.FC = () => {
       <Pressable
         style={styles.signOut}
         onPress={() =>
-          Alert.alert('Reset app', 'This will clear your profile and meal data.', [
+          Alert.alert('Sign out', 'This will clear your profile and meal data on this device.', [
             { text: 'Cancel', style: 'cancel' },
-            { text: 'Reset', style: 'destructive', onPress: () => reset() },
+            {
+              text: 'Sign out',
+              style: 'destructive',
+              onPress: async () => {
+                try {
+                  await signOut();
+                } catch {}
+                reset();
+              },
+            },
           ])
         }
       >
