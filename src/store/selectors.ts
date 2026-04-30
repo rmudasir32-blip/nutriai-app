@@ -1,8 +1,7 @@
 import { useMemo } from 'react';
 import { MealEntry, WaterEntry } from '../types';
 import { useAppStore } from './index';
-
-const todayKey = () => new Date().toISOString().slice(0, 10);
+import { todayKey } from '../utils/nutrition';
 
 export function useTodaysMeals(): MealEntry[] {
   const meals = useAppStore((s) => s.meals);

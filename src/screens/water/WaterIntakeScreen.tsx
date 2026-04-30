@@ -11,12 +11,17 @@ import { colors, radius, typography } from '../../theme';
 
 const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
+// JS Date.getDay() returns 0=Sun, 1=Mon, …, 6=Sat.
+// WEEK is Mon…Sun, so map: Mon→0, Tue→1, …, Sun→6.
+const todayWeekIndex = () => (new Date().getDay() + 6) % 7;
+
 export const WaterIntakeScreen: React.FC = () => {
   const water = useTodaysWater();
   const addWater = useAppStore((s) => s.addWater);
 
   const glasses = Math.floor(water.glasses);
   const ml = Math.round(glasses * 250);
+  const todayIdx = todayWeekIndex();
 
   const onAdd = (mlAdd: number) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -60,7 +65,7 @@ export const WaterIntakeScreen: React.FC = () => {
         <Text style={[typography.bodyStrong, { marginBottom: 14 }]}>Today</Text>
         <View style={styles.week}>
           {WEEK.map((d, i) => {
-            const today = i === 3;
+            const today = i === todayIdx;
             const filled = today ? glasses : Math.min(8, Math.max(2, 5 + ((i * 2) % 4)));
             return (
               <View key={`${d}-${i}`} style={{ alignItems: 'center', gap: 6 }}>
