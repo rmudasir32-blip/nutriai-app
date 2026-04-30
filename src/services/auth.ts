@@ -22,7 +22,7 @@ function ensureConfigured() {
 }
 
 async function exchangeCodeForSession(url: string) {
-  const params = new URLSearchParams(url.split('#')[1] ?? url.split('?')[1] ?? '');
+  const params = new URLSearchParams(url.split('#')[1] || url.split('?')[1] || '');
   const access_token = params.get('access_token');
   const refresh_token = params.get('refresh_token');
   if (access_token && refresh_token) {

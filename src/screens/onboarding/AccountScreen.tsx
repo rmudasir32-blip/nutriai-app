@@ -30,6 +30,7 @@ import {
 } from '../../services/auth';
 import { upsertProfile } from '../../services/sync';
 import { supabase } from '../../services/supabase';
+import { setSuppressAutoHydrate } from '../../hooks/useSupabaseSync';
 import { UserProfile } from '../../types';
 
 interface MethodProps {
@@ -123,10 +124,14 @@ export const AccountScreen: React.FC = () => {
   ) => {
     try {
       setLoading(key);
+      // Prevent useSupabaseSync from racing with finishAuthenticated and
+      // overwriting the fresh onboarding profile with trigger defaults.
+      setSuppressAutoHydrate(true);
       await fn();
     } catch (err: any) {
       Alert.alert('Sign-in failed', err?.message ?? 'Please try again');
     } finally {
+      setSuppressAutoHydrate(false);
       setLoading(null);
     }
   };

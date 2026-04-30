@@ -16,6 +16,17 @@ import {
 } from '../services/sync';
 
 /**
+ * Module-level guard — AccountScreen sets this to true while it is running
+ * its own `finishAuthenticated()` upsert so that the `onAuthStateChange`
+ * listener below does NOT race by hydrating stale default profile rows on
+ * top of the user's freshly-entered onboarding data.
+ */
+let suppressAutoHydrate = false;
+export function setSuppressAutoHydrate(v: boolean) {
+  suppressAutoHydrate = v;
+}
+
+/**
  * Top-level hook: when a Supabase session exists, pull the user's data from
  * Supabase into the store on mount & app-resume, and mirror local writes back.
  * Safely no-ops when Supabase is not configured — the app continues to work
@@ -69,11 +80,17 @@ export function useSupabaseSync() {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       const uid = session?.user.id ?? null;
       userIdRef.current = uid;
-      if (uid) hydrate(uid);
+      // Skip auto-hydrate while onboarding AccountScreen is doing its own
+      // upsertProfile + setProfile — otherwise a freshly-created default row
+      // (from the handle_new_user trigger) would overwrite the real onboarding
+      // data in the store.
+      if (uid && !suppressAutoHydrate) hydrate(uid);
     });
 
     const appSub = AppState.addEventListener('change', (s) => {
-      if (s === 'active' && userIdRef.current) hydrate(userIdRef.current);
+      if (s === 'active' && userIdRef.current && !suppressAutoHydrate) {
+        hydrate(userIdRef.current);
+      }
     });
 
     return () => {
